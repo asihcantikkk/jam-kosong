@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17302b">
+<title>Jam Kosong PPLG 1</title>
+<style>
+:root{
+  --board:#17302b; --board2:#224640; --chalk:#f4f7f5; --paper:#ffffff; --line:#d9e2de;
+  --ink:#16221f; --muted:#5d716b; --sun:#f2c230; --sun-ink:#4a3900; --red:#d64545; --green:#2f9e6e;
+  --bg:#eef3f1;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1b18; --paper:#182824; --line:#2b403a; --ink:#e9f1ee; --muted:#9db3ac; --chalk:#e9f1ee; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.scr{flex:1;overflow-y:auto;padding-bottom:24px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* Splash */
+.splash{background:var(--board);color:var(--chalk);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.clock{width:112px;height:112px;border-radius:50%;border:6px solid var(--sun);position:relative}
+.clock::before,.clock::after{content:"";position:absolute;left:50%;bottom:50%;width:5px;background:var(--chalk);border-radius:3px;transform-origin:bottom center}
+.clock::before{height:38px;margin-left:-2.5px;animation:spin 6s linear infinite}
+.clock::after{height:26px;margin-left:-2.5px;animation:spin 72s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.clock::before,.clock::after{animation:none}}
+.splash h1{margin:6px 0 0;font-size:38px;letter-spacing:-.5px}
+.splash p{margin:0;opacity:.8}
+.badge{background:var(--sun);color:var(--sun-ink);font-weight:800;padding:5px 16px;border-radius:20px;font-size:14px}
+
+/* Header */
+.top{background:var(--board);color:var(--chalk);padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 18px}
+.top.plain{padding-bottom:14px}
+.top h2{margin:0;font-size:22px}
+.top .sub{opacity:.8;font-size:13px;margin-top:2px}
+.bar{display:flex;align-items:center;gap:10px}
+.back{background:var(--board2);color:var(--chalk);width:38px;height:38px;border-radius:12px;font-size:18px;flex:none}
+
+/* Jam strip */
+.strip{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:14px}
+.strip span{height:34px;border-radius:8px;background:var(--board2);color:#9fc0b8;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.strip span.k{background:var(--sun);color:var(--sun-ink)}
+.strip-cap{font-size:12px;opacity:.75;margin-top:6px}
+
+.pad{padding:16px 16px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card.tap{width:100%;text-align:left;display:block}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mapel{font-weight:700;font-size:16px}
+.meta{color:var(--muted);font-size:13px}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.k{background:#fbe3e3;color:#a02525}
+.tag.h{background:#dcf3e8;color:#1b6b47}
+@media (prefers-color-scheme: dark){.tag.k{background:#4a2222;color:#ffb3b3}.tag.h{background:#1c3d2e;color:#9be3bf}}
+.task{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px}
+.empty{text-align:center;color:var(--muted);padding:34px 18px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+.btn{display:block;width:100%;padding:13px;border-radius:12px;font-weight:700;background:var(--board);color:var(--chalk);margin-top:10px}
+.btn.sun{background:var(--sun);color:var(--sun-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns .btn{margin-top:10px}
+
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+textarea{min-height:92px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:500}
+.check input{width:20px;height:20px}
+.hint{font-size:12px;color:var(--muted);margin-top:14px;background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:10px}
+
+/* Login */
+.login{padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 24px}
+.login h1{margin:0 0 6px;font-size:30px}
+.login .lead{color:var(--muted);margin:8px 0 18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:6px}
+.tabs button{background:transparent;padding:10px;border-radius:9px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:var(--board);color:var(--chalk)}
+
+/* Menu grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-align:left}
+.mcard .ic{font-size:28px;display:block;margin-bottom:8px}
+.mcard b{display:block}
+.mcard small{color:var(--muted)}
+
+/* Quiz */
+.opt{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px}
+.opt.ok{background:#dcf3e8;border-color:var(--green);color:#14573a}
+.opt.no{background:#fbe3e3;border-color:var(--red);color:#8f1f1f}
+.prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--sun)}
+.score{font-size:54px;font-weight:800;text-align:center;margin:10px 0}
+.expl{margin-top:12px;font-size:13px;color:var(--muted)}
+
+/* Nav */
+.nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 6px)}
+.nav button{background:transparent;padding:7px 0;color:var(--muted);font-size:12px;border-radius:10px}
+.nav button span{display:block;font-size:20px;line-height:1.2}
+.nav button.on{color:var(--ink);font-weight:700;background:var(--bg)}
+
+.log{font-size:13px;padding:9px 0;border-bottom:1px solid var(--line)}
+.log:last-child{border:0}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--board);color:var(--chalk);padding:11px 18px;border-radius:24px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9;max-width:88%;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ KONFIGURASI: APLIKASI KHUSUS XII PPLG 1 ============ */
+const KELAS = 'XII PPLG1';
+const MAPEL = ['Pemrograman Perangkat Bergerak','Basis Data','Pemrograman Web','Pemrograman Berorientasi Objek','Produk Kreatif dan Kewirausahaan','Bahasa Inggris','Bahasa Indonesia','Matematika','Pendidikan Agama','PJOK','Sejarah'];
+
+/* ============ DATA & PENYIMPANAN (lokal di perangkat) ============ */
+const K = {users:'jk2_users', sess:'jk2_session', data:'jk2_data', log:'jk2_log'};
+function load(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+const TODAY = todayISO();
+
+const SEED_USERS = [
+  {nama:'Bu Rina Wulandari', username:'guru', password:'guru123', role:'guru', nip:'198503122010012001', ketua:false},
+  {nama:'Puji', username:'puji', password:'puji123', role:'siswa', nip:'', ketua:false},
+  {nama:'Nofa', username:'ketua', password:'ketua123', role:'siswa', nip:'', ketua:true}
+];
+const SEED_DATA = [
+  {id:1, mapel:'Pemrograman Perangkat Bergerak', jamMulai:3, jamAkhir:4, guru:'Bu Rina Wulandari', alasan:'Rapat dinas di kantor dinas pendidikan', tugas:'Selesaikan rancangan UI halaman login di Figma, lalu kirim tangkapan layarnya ke ketua kelas.', deadline:TODAY+'T14:00', status:'kosong', tanggal:TODAY, oleh:'guru'},
+  {id:2, mapel:'Basis Data', jamMulai:5, jamAkhir:6, guru:'Pak Dodi Prasetyo', alasan:'Sakit', tugas:'Kerjakan latihan query SELECT dan JOIN halaman 45, soal 1 sampai 5.', deadline:TODAY+'T15:30', status:'kosong', tanggal:TODAY, oleh:'guru'},
+  {id:3, mapel:'Bahasa Inggris', jamMulai:8, jamAkhir:9, guru:'Bu Sari Lestari', alasan:'Mendampingi lomba siswa', tugas:'Tulis ringkasan teks procedure 100 kata dan kumpulkan di meja guru piket.', deadline:TODAY+'T16:00', status:'kosong', tanggal:TODAY, oleh:'ketua'}
+];
+
+/* Soal kuis khusus jurusan PPLG */
+const QUIZ = [
+  {q:'Tag HTML untuk membuat tautan adalah…', o:['<link>','<a>','<href>','<url>'], a:1, e:'Tag <a> dengan atribut href dipakai untuk tautan.'},
+  {q:'Perintah SQL untuk mengambil data dari tabel adalah…', o:['GET','FETCH','SELECT','PULL'], a:2, e:'SELECT dipakai untuk membaca data.'},
+  {q:'CRUD adalah singkatan dari…', o:['Create, Read, Update, Delete','Copy, Run, Undo, Drop','Create, Run, Upload, Download','Call, Read, Use, Delete'], a:0, e:'Empat operasi dasar pada data.'},
+  {q:'Alat untuk membuat rancangan UI/UX (mockup) aplikasi adalah…', o:['Figma','MySQL','Gradle','Git'], a:0, e:'Figma dan Canva dipakai untuk mockup.'},
+  {q:'Ekstensi file instalasi aplikasi Android adalah…', o:['.exe','.ipa','.apk','.dmg'], a:2, e:'APK adalah paket aplikasi Android.'},
+  {q:'Perintah Git untuk mengirim commit ke GitHub adalah…', o:['git pull','git push','git clone','git init'], a:1, e:'git push mengirim commit ke repositori jarak jauh.'},
+  {q:'Primary key pada tabel berfungsi untuk…', o:['Mempercantik tabel','Mengenali setiap baris secara unik','Menghapus data otomatis','Mengurutkan huruf'], a:1, e:'Nilainya unik untuk tiap baris.'},
+  {q:'Konsep OOP yang membungkus data dan method dalam satu kesatuan disebut…', o:['Polimorfisme','Enkapsulasi','Iterasi','Kompilasi'], a:1, e:'Enkapsulasi menyembunyikan detail dalam class.'}
+];
+
+let users = load(K.users, null);
+if(!users){ users = SEED_USERS; save(K.users, users); }
+let data = load(K.data, null);
+if(!data){ data = SEED_DATA; save(K.data, data); }
+let logs = load(K.log, []);
+let user = null;
+(function restore(){ const u = load(K.sess, null); if(u){ user = users.find(x=>x.username===u) || null; } })();
+
+/* ============ UTIL ============ */
+const $app = document.getElementById('app');
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+const canEdit = () => !!user && (user.role==='guru' || user.ketua);
+function fmtWaktu(s){ if(!s) return '-'; const d = new Date(s); if(isNaN(d)) return '-'; return d.toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function fmtHariIni(){ return new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function addLog(t){ if(!user) return; logs.unshift({u:user.username, t, w:Date.now()}); logs = logs.slice(0,100); save(K.log, logs); }
+function toast(m){
+  const old = document.querySelector('.toast'); if(old) old.remove();
+  const t = document.createElement('div'); t.className='toast'; t.textContent=m; $app.appendChild(t);
+  setTimeout(()=>t.remove(), 2400);
+}
+const jamLabel = x => x.jamMulai===x.jamAkhir ? 'Jam ke-'+x.jamMulai : 'Jam ke-'+x.jamMulai+' sampai '+x.jamAkhir;
+
+/* ============ STATE & NAVIGASI ============ */
+let S = {screen:'splash', param:null, tab:'masuk', qi:0, score:0, picked:null};
+function go(screen, param=null){ S.screen=screen; S.param=param; render(); const s=document.querySelector('.scr'); if(s) s.scrollTop=0; }
+
+/* ============ KOMPONEN ============ */
+function navbar(){
+  const it = [['home','🏠','Beranda'],['tugas','📝','Tugas'],['menu','☰','Menu'],['profil','👤','Profil']];
+  return '<nav class="nav">'+it.map(([k,i,l])=>'<button data-a="go" data-s="'+k+'" class="'+(S.screen===k?'on':'')+'"><span>'+i+'</span>'+l+'</button>').join('')+'</nav>';
+}
+function header(judul, sub, back){
+  return '<header class="top plain"><div class="bar">'+(back?'<button class="back" data-a="go" data-s="'+back+'" aria-label="Kembali">←</button>':'')+
+    '<div><h2>'+esc(judul)+'</h2>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div></div></header>';
+}
+function cardJadwal(x){
+  return '<button class="card tap" data-a="detail" data-id="'+x.id+'">'+
+    '<div class="row"><div><div class="mapel">'+esc(x.mapel)+'</div><div class="meta">'+jamLabel(x)+'</div></div>'+
+    '<span class="tag '+(x.status==='kosong'?'k':'h')+'">'+(x.status==='kosong'?'Kosong':'Guru hadir')+'</span></div>'+
+    '<div class="meta" style="margin-top:6px">'+esc(x.guru)+' · '+esc(x.alasan||'Tanpa keterangan')+'</div>'+
+    (x.tugas?'<div class="task">'+esc(x.tugas.length>90?x.tugas.slice(0,90)+'…':x.tugas)+'</div>':'')+
+  '</button>';
+}
+function empty(judul, isi){ return '<div class="empty"><b>'+esc(judul)+'</b>'+esc(isi)+'</div>'; }
+
+/* ============ LAYAR ============ */
+function vSplash(){
+  return '<div class="splash"><div class="clock"></div><h1>Jam Kosong</h1><span class="badge">'+KELAS+'</span><p>Info jam kosong dan tugas pengganti<br>untuk kelas kita.</p></div>';
+}
+
+function vLogin(){
+  const daftar = S.tab==='daftar';
+  let h = '<div class="scr login"><h1>Jam Kosong</h1><span class="badge">'+KELAS+'</span><p class="lead">'+(daftar?'Buat akun baru untuk mulai.':'Masuk untuk melihat status kelas.')+'</p>'+
+    '<div class="tabs"><button data-a="tab" data-t="masuk" class="'+(!daftar?'on':'')+'">Masuk</button><button data-a="tab" data-t="daftar" class="'+(daftar?'on':'')+'">Daftar</button></div>';
+  if(!daftar){
+    h += '<label for="l_user">Username</label><input id="l_user" autocapitalize="none" autocomplete="username">'+
+      '<label for="l_pass">Password</label><input id="l_pass" type="password" autocomplete="current-password">'+
+      '<button class="btn" data-a="login">Masuk</button>'+
+      '<div class="hint"><b>Akun contoh</b><br>Siswa: puji / puji123<br>Ketua kelas: ketua / ketua123<br>Guru: guru / guru123</div>';
+  } else {
+    h += '<label for="r_nama">Nama lengkap</label><input id="r_nama">'+
+      '<label for="r_user">Username</label><input id="r_user" autocapitalize="none">'+
+      '<label for="r_pass">Password (minimal 6 karakter)</label><input id="r_pass" type="password">'+
+      '<label for="r_role">Masuk sebagai</label><select id="r_role"><option value="siswa">Siswa '+KELAS+'</option><option value="guru">Guru</option></select>'+
+      '<div id="r_siswa"><label class="check"><input type="checkbox" id="r_ketua"> Saya ketua kelas</label></div>'+
+      '<div id="r_guru" style="display:none"><label for="r_nip">NIP</label><input id="r_nip" inputmode="numeric"></div>'+
+      '<button class="btn" data-a="register">Buat akun</button>';
+  }
+  return h+'</div>';
+}
+
+function vHome(){
+  const hariIni = data.filter(x=>x.tanggal===TODAY).sort((a,b)=>a.jamMulai-b.jamMulai);
+  const kosong = hariIni.filter(x=>x.status==='kosong');
+  const cells = Array.from({length:10},(_,i)=>{
+    const n=i+1; const k = kosong.some(x=>n>=x.jamMulai && n<=x.jamAkhir);
+    return '<span class="'+(k?'k':'')+'">'+n+'</span>';
+  }).join('');
+  let h = '<div class="scr"><header class="top"><div class="sub">'+esc(fmtHariIni())+'</div><h2>Halo, '+esc(user.nama.split(' ')[0])+'</h2>'+
+    '<div class="strip" aria-label="Jam pelajaran hari ini">'+cells+'</div>'+
+    '<div class="strip-cap">'+(kosong.length?kosong.length+' mapel kosong, jamnya ditandai kuning':'Semua jam pelajaran terisi')+' · '+KELAS+'</div></header>'+
+    '<div class="pad" style="padding-top:16px">';
+  h += hariIni.length ? hariIni.map(cardJadwal).join('') : empty('Tidak ada jam kosong','Kelas aman hari ini. Pelajaran berjalan seperti jadwal.');
+  h += '</div>';
+  if(canEdit()) h += '<div class="pad"><button class="btn sun" data-a="form">+ Laporkan jam kosong</button></div>';
+  return h+'</div>'+navbar();
+}
+
+function vDetail(){
+  const x = data.find(d=>d.id===S.param);
+  if(!x) return header('Detail','', 'home')+'<div class="scr">'+empty('Data tidak ditemukan','Mungkin sudah dihapus.')+'</div>'+navbar();
+  let h = header('Detail jam kosong', KELAS, 'home')+'<div class="scr pad">'+
+    '<div class="card"><div class="row"><div class="mapel">'+esc(x.mapel)+'</div><span class="tag '+(x.status==='kosong'?'k':'h')+'">'+(x.status==='kosong'?'Kosong':'Guru hadir')+'</span></div>'+
+    '<p class="meta" style="margin:8px 0 0">'+jamLabel(x)+' · '+esc(x.tanggal)+'</p></div>'+
+    '<div class="card"><div class="meta">Guru</div><b>'+esc(x.guru)+'</b><div class="meta" style="margin-top:10px">Keterangan</div><b>'+esc(x.alasan||'-')+'</b></div>'+
+    '<div class="card"><div class="meta">Tugas pengganti</div><div style="margin-top:4px;white-space:pre-wrap">'+esc(x.tugas||'Belum ada tugas.')+'</div>'+
+    '<div class="meta" style="margin-top:10px">Batas pengumpulan</div><b>'+esc(fmtWaktu(x.deadline))+'</b></div>'+
+    '<button class="btn sun" data-a="kuis">Kerjakan kuis belajar mandiri</button>';
+  if(canEdit()){
+    h += '<div class="btns"><button class="btn ghost" data-a="form" data-id="'+x.id+'">Ubah</button>'+
+      (x.status==='kosong'?'<button class="btn ghost" data-a="hadir" data-id="'+x.id+'">Guru sudah hadir</button>':'<button class="btn ghost" data-a="kosongkan" data-id="'+x.id+'">Tandai kosong lagi</button>')+'</div>'+
+      '<button class="btn danger" data-a="hapus" data-id="'+x.id+'">Hapus data</button>';
+  }
+  return h+'</div>'+navbar();
+}
+
+function vForm(){
+  const e = S.param ? data.find(x=>x.id===S.param) : null;
+  const v = e || {mapel:'', jamMulai:1, jamAkhir:2, guru:user.role==='guru'?user.nama:'', alasan:'', tugas:'', deadline:'', tanggal:TODAY};
+  const jam = sel => Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'" '+((i+1)===sel?'selected':'')+'>'+(i+1)+'</option>').join('');
+  return header(e?'Ubah jam kosong':'Laporkan jam kosong', KELAS, e?'detail':'home')+
+    '<div class="scr pad">'+
+    '<label for="f_mapel">Mata pelajaran</label><input id="f_mapel" list="dl_mapel" value="'+esc(v.mapel)+'" placeholder="Pilih atau ketik mapel">'+
+    '<datalist id="dl_mapel">'+MAPEL.map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>'+
+    '<div class="two"><div><label for="f_jm">Jam ke- (mulai)</label><select id="f_jm">'+jam(v.jamMulai)+'</select></div>'+
+    '<div><label for="f_ja">Jam ke- (selesai)</label><select id="f_ja">'+jam(v.jamAkhir)+'</select></div></div>'+
+    '<label for="f_tgl">Tanggal</label><input id="f_tgl" type="date" value="'+esc(v.tanggal)+'">'+
+    '<label for="f_guru">Nama guru</label><input id="f_guru" value="'+esc(v.guru)+'">'+
+    '<label for="f_alasan">Alasan guru berhalangan</label><input id="f_alasan" value="'+esc(v.alasan)+'" placeholder="Contoh: Rapat dinas">'+
+    '<label for="f_tugas">Tugas pengganti</label><textarea id="f_tugas">'+esc(v.tugas)+'</textarea>'+
+    '<label for="f_dl">Batas pengumpulan</label><input id="f_dl" type="datetime-local" value="'+esc(v.deadline)+'">'+
+    '<button class="btn sun" data-a="simpan" data-id="'+(e?e.id:'')+'">Simpan</button></div>'+navbar();
+}
+
+function vTugas(){
+  const list = data.filter(x=>x.status==='kosong' && x.tugas).sort((a,b)=>String(a.deadline).localeCompare(String(b.deadline)));
+  return header('Papan tugas pengganti', KELAS)+
+    '<div class="scr pad">'+(list.length?list.map(x=>
+      '<button class="card tap" data-a="detail" data-id="'+x.id+'"><div class="mapel">'+esc(x.mapel)+'</div>'+
+      '<div class="meta">'+jamLabel(x)+' · '+esc(x.guru)+'</div><div class="task">'+esc(x.tugas)+'</div>'+
+      '<div class="meta" style="margin-top:8px">Dikumpulkan paling lambat <b>'+esc(fmtWaktu(x.deadline))+'</b></div></button>').join('')
+      : empty('Belum ada tugas pengganti','Tugas muncul di sini saat ada jam kosong.'))+'</div>'+navbar();
+}
+
+function vMenu(){
+  const m = [['form','✏️','Input jam kosong','Laporkan atau ubah status',true],['tugas','📝','Papan tugas','Tugas pengganti dari guru',false],['kuis','🧠','Kuis PPLG','Latihan soal singkat',false],['profil','👤','Profil','Data diri dan riwayat',false],['home','📅','Dashboard','Status kelas hari ini',false],['tentang','ℹ️','Tentang','Info aplikasi',false]];
+  return header('Menu','Fitur Jam Kosong '+KELAS)+'<div class="scr pad"><div class="grid">'+
+    m.filter(x=>!x[4]||canEdit()).map(x=>'<button class="mcard" data-a="menugo" data-s="'+x[0]+'"><span class="ic">'+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+
+    '</div>'+(canEdit()?'':'<div class="hint">Menu input hanya tersedia untuk guru dan ketua kelas.</div>')+'</div>'+navbar();
+}
+
+function vKuis(){
+  if(S.qi>=QUIZ.length){
+    return header('Hasil kuis','', 'menu')+'<div class="scr pad"><div class="card"><div class="meta" style="text-align:center">Skor kamu</div><div class="score">'+S.score+' / '+QUIZ.length+'</div>'+
+      '<p style="text-align:center;margin:0">'+(S.score===QUIZ.length?'Sempurna!':S.score>=QUIZ.length*0.6?'Bagus, terus berlatih.':'Coba lagi untuk hasil lebih baik.')+'</p></div>'+
+      '<button class="btn sun" data-a="kuis">Ulangi kuis</button><button class="btn ghost" data-a="go" data-s="home">Kembali ke beranda</button></div>'+navbar();
+  }
+  const q = QUIZ[S.qi];
+  return header('Kuis belajar mandiri','Soal '+(S.qi+1)+' dari '+QUIZ.length,'menu')+'<div class="scr pad">'+
+    '<div class="prog"><i style="width:'+(S.qi/QUIZ.length*100)+'%"></i></div>'+
+    '<div class="card"><b>'+esc(q.q)+'</b>'+q.o.map((o,i)=>{
+      let c='opt'; if(S.picked!==null){ if(i===q.a) c+=' ok'; else if(i===S.picked) c+=' no'; }
+      return '<button class="'+c+'" data-a="jawab" data-i="'+i+'" '+(S.picked!==null?'disabled':'')+'>'+esc(o)+'</button>';
+    }).join('')+(S.picked!==null?'<div class="expl">'+esc(q.e)+'</div>':'')+'</div>'+
+    (S.picked!==null?'<button class="btn" data-a="next">'+(S.qi===QUIZ.length-1?'Lihat hasil':'Soal berikutnya')+'</button>':'')+'</div>'+navbar();
+}
+
+function vProfil(){
+  const mine = logs.filter(l=>l.u===user.username).slice(0,8);
+  return header('Profil','')+'<div class="scr pad">'+
+    '<div class="card"><div class="mapel">'+esc(user.nama)+'</div><div class="meta">@'+esc(user.username)+'</div>'+
+    '<div style="margin-top:10px"><span class="tag h">'+(user.role==='guru'?'Guru':user.ketua?'Siswa · Ketua kelas':'Siswa')+'</span></div>'+
+    '<div class="meta" style="margin-top:10px">'+(user.role==='guru'?'NIP':'Kelas')+'</div><b>'+esc(user.role==='guru'?(user.nip||'-'):KELAS)+'</b></div>'+
+    '<div class="card"><b>Riwayat aktivitas</b>'+(mine.length?mine.map(l=>'<div class="log">'+esc(l.t)+'<div class="meta">'+esc(new Date(l.w).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</div></div>').join(''):'<div class="meta" style="margin-top:6px">Belum ada aktivitas.</div>')+'</div>'+
+    '<button class="btn danger" data-a="logout">Keluar</button></div>'+navbar();
+}
+
+function vTentang(){
+  return header('Tentang aplikasi','Jam Kosong '+KELAS,'menu')+'<div class="scr pad"><div class="card"><p style="margin:0">Jam Kosong membantu siswa '+KELAS+', ketua kelas, guru mata pelajaran, dan guru piket mengetahui mapel yang sedang kosong, tugas penggantinya, dan aktivitas belajar mandiri.</p>'+
+    '<p class="meta" style="margin-bottom:0">Proyek PPB · Kelompok 16 · '+KELAS+'<br>Puji, Nofa, Willy</p></div></div>'+navbar();
+}
+
+/* ============ RENDER ============ */
+function render(){
+  if(!user && !['splash','login'].includes(S.screen)) S.screen='login';
+  const map = {splash:vSplash, login:vLogin, home:vHome, detail:vDetail, form:vForm, tugas:vTugas, menu:vMenu, kuis:vKuis, profil:vProfil, tentang:vTentang};
+  $app.innerHTML = (map[S.screen]||vHome)();
+}
+
+/* ============ AKSI ============ */
+const A = {
+  go:d=>go(d.s),
+  menugo:d=>{ if(d.s==='kuis') A.kuis(); else if(d.s==='form') A.form({}); else go(d.s); },
+  tab:d=>{ S.tab=d.t; render(); },
+  detail:d=>go('detail', Number(d.id)),
+  form:d=>{ if(!canEdit()) return toast('Hanya guru atau ketua kelas yang bisa mengisi'); go('form', d.id?Number(d.id):null); },
+  kuis:()=>{ S.qi=0; S.score=0; S.picked=null; go('kuis'); },
+  jawab:d=>{ if(S.picked!==null) return; S.picked=Number(d.i); if(S.picked===QUIZ[S.qi].a) S.score++; render(); },
+  next:()=>{ S.qi++; S.picked=null; if(S.qi>=QUIZ.length) addLog('Menyelesaikan kuis, skor '+S.score+'/'+QUIZ.length); render(); },
+
+  login:()=>{
+    const u = val('l_user').trim().toLowerCase(), p = val('l_pass');
+    const f = users.find(x=>x.username===u && x.password===p);
+    if(!f) return toast('Username atau password salah');
+    user = f; save(K.sess, f.username); addLog('Masuk ke aplikasi'); go('home');
+  },
+  register:()=>{
+    const nama = val('r_nama').trim(), u = val('r_user').trim().toLowerCase(), p = val('r_pass'), role = val('r_role');
+    if(!nama||!u||!p) return toast('Nama, username, dan password wajib diisi');
+    if(p.length<6) return toast('Password minimal 6 karakter');
+    if(users.some(x=>x.username===u)) return toast('Username sudah dipakai');
+    const ketuaEl = document.getElementById('r_ketua');
+    const baru = {nama, username:u, password:p, role, nip:role==='guru'?val('r_nip').trim():'', ketua:role==='siswa' && !!(ketuaEl && ketuaEl.checked)};
+    users.push(baru); save(K.users, users);
+    user = baru; save(K.sess, u); addLog('Membuat akun baru'); toast('Akun berhasil dibuat'); go('home');
+  },
+  logout:()=>{ addLog('Keluar dari aplikasi'); user=null; save(K.sess, null); S.tab='masuk'; go('login'); },
+
+  simpan:d=>{
+    if(!canEdit()) return toast('Tidak punya izin');
+    const x = {
+      mapel:val('f_mapel').trim(), jamMulai:Number(val('f_jm')), jamAkhir:Number(val('f_ja')),
+      tanggal:val('f_tgl')||TODAY, guru:val('f_guru').trim(), alasan:val('f_alasan').trim(), tugas:val('f_tugas').trim(), deadline:val('f_dl')
+    };
+    if(!x.mapel||!x.guru) return toast('Mata pelajaran dan nama guru wajib diisi');
+    if(x.jamAkhir<x.jamMulai) return toast('Jam selesai tidak boleh lebih kecil dari jam mulai');
+    if(d.id){
+      const i = data.findIndex(r=>r.id===Number(d.id));
+      if(i>-1){ data[i] = Object.assign({}, data[i], x); addLog('Mengubah jam kosong '+x.mapel); save(K.data, data); toast('Perubahan disimpan'); return go('detail', Number(d.id)); }
+    }
+    const id = data.reduce((m,r)=>Math.max(m,r.id),0)+1;
+    data.push(Object.assign({id, status:'kosong', oleh:user.username}, x));
+    save(K.data, data); addLog('Melaporkan jam kosong '+x.mapel);
+    toast('Jam kosong disimpan'); go('home');
+  },
+  hadir:d=>{ const r=data.find(x=>x.id===Number(d.id)); if(!r) return; r.status='hadir'; save(K.data,data); addLog('Menandai guru hadir: '+r.mapel); toast('Status diperbarui'); render(); },
+  kosongkan:d=>{ const r=data.find(x=>x.id===Number(d.id)); if(!r) return; r.status='kosong'; save(K.data,data); addLog('Menandai kosong: '+r.mapel); toast('Status diperbarui'); render(); },
+  hapus:d=>{
+    const r=data.find(x=>x.id===Number(d.id)); if(!r) return;
+    if(!confirm('Hapus data jam kosong '+r.mapel+'?')) return;
+    data = data.filter(x=>x.id!==r.id); save(K.data,data); addLog('Menghapus jam kosong '+r.mapel); toast('Data dihapus'); go('home');
+  }
+};
+
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-a]');
+  if(!el || !A[el.dataset.a]) return;
+  A[el.dataset.a](el.dataset);
+});
+document.addEventListener('change', e=>{
+  if(e.target && e.target.id==='r_role'){
+    const g = e.target.value==='guru';
+    document.getElementById('r_guru').style.display = g?'block':'none';
+    document.getElementById('r_siswa').style.display = g?'none':'block';
+  }
+});
+
+/* ============ MULAI ============ */
+render();
+setTimeout(()=>{ if(S.screen==='splash') go(user?'home':'login'); }, 1800);
+</script>
+</body>
+</html>
